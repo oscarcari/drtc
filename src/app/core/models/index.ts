@@ -244,11 +244,22 @@ export interface LoginDto {
   password: string;
 }
 
+/** Forma exacta que devuelve el backend FastAPI */
+export interface BackendUserInfo {
+  id: number;
+  nombre_completo: string;
+  dni: string;
+  email: string | null;
+  rol: string;           // string plano: "ADMIN", "TD", etc.
+  oficina_id: number | null;
+  empresa_id: number | null;
+}
+
 export interface LoginResponseDto {
   access_token: string;
+  token: string;         // alias del access_token que devuelve FastAPI
   token_type: string;
-  expires_in: number;
-  user: Usuario;
+  user: BackendUserInfo;
 }
 
 export interface CreateEmpresaDto {

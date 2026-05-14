@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginDto, LoginResponseDto } from '../models';
+import { LoginDto, LoginResponseDto, BackendUserInfo } from '../models';
 
 export type Role = 'ADMINISTRADO' | 'TD' | 'SDT' | 'DCT' | 'OAJ' | 'DRTC' | 'ADMIN';
 
@@ -53,15 +53,13 @@ export class AuthService {
       .pipe(
         tap((response) => {
           localStorage.setItem(TOKEN_KEY, response.access_token);
-          const u = response.user;
-          const rawRol = (u as any).rol;
-          const rol = typeof rawRol === 'string' ? rawRol : (rawRol?.nombre_rol ?? 'ADMINISTRADO');
+          const u: BackendUserInfo = response.user;
           const authUser: AuthUser = {
             id: u.id,
             nombre: u.nombre_completo.split(' ')[0],
             nombre_completo: u.nombre_completo,
-            rol: rol as Role,
-            oficina: u.oficina?.nombre_oficina ?? 'Sin oficina',
+            rol: (u.rol ?? 'ADMINISTRADO') as Role,
+            oficina: this.oficinaLabel(u.oficina_id),
             oficina_id: u.oficina_id,
             avatarInitials: u.nombre_completo.substring(0, 2).toUpperCase(),
             dni: u.dni,
@@ -70,6 +68,18 @@ export class AuthService {
           this.currentUser.set(authUser);
         })
       );
+  }
+
+  private oficinaLabel(oficina_id: number | null): string {
+    const map: Record<number, string> = {
+      1: 'Mesa de Partes',
+      2: 'Trámite Documentario',
+      3: 'Sub-Dirección de Transporte',
+      4: 'Dir. Circulación y Transporte',
+      5: 'Asesoría Jurídica',
+      6: 'Dirección Regional DRTC',
+    };
+    return oficina_id != null ? (map[oficina_id] ?? `Oficina ${oficina_id}`) : 'Sin oficina';
   }
 
   logout(): void {
