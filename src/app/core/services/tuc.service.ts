@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TucEmision, EmitirTucDto, ApiResponse } from '../models';
+import { MaybePaginated, unwrapArray } from './response-utils';
 
 @Injectable({ providedIn: 'root' })
 export class TucService {
@@ -10,7 +11,7 @@ export class TucService {
   private base = `${environment.apiUrl}/tuc`;
 
   getAll(): Observable<TucEmision[]> {
-    return this.http.get<TucEmision[]>(this.base);
+    return this.http.get<MaybePaginated<TucEmision>>(this.base).pipe(map(unwrapArray));
   }
 
   getById(id: number): Observable<TucEmision> {

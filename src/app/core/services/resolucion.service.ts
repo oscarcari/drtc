@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Resolucion, FirmaDigitalLog, CreateResolucionDto, FirmarResolucionDto, ApiResponse } from '../models';
+import { MaybePaginated, unwrapArray } from './response-utils';
 
 @Injectable({ providedIn: 'root' })
 export class ResolucionService {
@@ -10,7 +11,7 @@ export class ResolucionService {
   private base = `${environment.apiUrl}/resoluciones`;
 
   getAll(): Observable<Resolucion[]> {
-    return this.http.get<Resolucion[]>(this.base);
+    return this.http.get<MaybePaginated<Resolucion>>(this.base).pipe(map(unwrapArray));
   }
 
   getPendientesFirma(): Observable<Resolucion[]> {

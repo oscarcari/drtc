@@ -54,11 +54,13 @@ export class AuthService {
         tap((response) => {
           localStorage.setItem(TOKEN_KEY, response.access_token);
           const u = response.user;
+          const rawRol = (u as any).rol;
+          const rol = typeof rawRol === 'string' ? rawRol : (rawRol?.nombre_rol ?? 'ADMINISTRADO');
           const authUser: AuthUser = {
             id: u.id,
             nombre: u.nombre_completo.split(' ')[0],
             nombre_completo: u.nombre_completo,
-            rol: (u.rol?.nombre_rol ?? 'ADMINISTRADO') as Role,
+            rol: rol as Role,
             oficina: u.oficina?.nombre_oficina ?? 'Sin oficina',
             oficina_id: u.oficina_id,
             avatarInitials: u.nombre_completo.substring(0, 2).toUpperCase(),

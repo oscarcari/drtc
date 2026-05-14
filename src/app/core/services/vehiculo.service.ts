@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Vehiculo, CreateVehiculoDto, UpdateVehiculoDto, ApiResponse } from '../models';
+import { MaybePaginated, unwrapArray } from './response-utils';
 
 @Injectable({ providedIn: 'root' })
 export class VehiculoService {
@@ -10,7 +11,7 @@ export class VehiculoService {
   private base = `${environment.apiUrl}/vehiculos`;
 
   getAll(): Observable<Vehiculo[]> {
-    return this.http.get<Vehiculo[]>(this.base);
+    return this.http.get<MaybePaginated<Vehiculo>>(this.base).pipe(map(unwrapArray));
   }
 
   getById(id: number): Observable<Vehiculo> {

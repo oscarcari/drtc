@@ -1,8 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Notificacion, ApiResponse } from '../models';
+import { MaybePaginated, unwrapArray } from './response-utils';
 
 @Injectable({ providedIn: 'root' })
 export class NotificacionService {
@@ -12,7 +13,8 @@ export class NotificacionService {
   noLeidas = signal<number>(0);
 
   getMias(): Observable<Notificacion[]> {
-    return this.http.get<Notificacion[]>(this.base).pipe(
+    return this.http.get<MaybePaginated<Notificacion>>(this.base).pipe(
+      map(unwrapArray),
       tap((items) => this.noLeidas.set(items.filter((n) => !n.leido).length))
     );
   }

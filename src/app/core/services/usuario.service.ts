@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Usuario, CreateUsuarioDto, UpdateUsuarioDto, UsuarioFilter, ApiResponse } from '../models';
+import { MaybePaginated, unwrapArray } from './response-utils';
 
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
@@ -16,7 +17,7 @@ export class UsuarioService {
         if (v !== undefined && v !== null) params = params.set(k, String(v));
       });
     }
-    return this.http.get<Usuario[]>(this.base, { params });
+    return this.http.get<MaybePaginated<Usuario>>(this.base, { params }).pipe(map(unwrapArray));
   }
 
   getById(id: number): Observable<Usuario> {
